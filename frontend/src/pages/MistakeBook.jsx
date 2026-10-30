@@ -1,0 +1,3 @@
+import { mistakes } from "../data/appData";
+import { PageHeader } from "./shared";
+export default function MistakeBook({ navigate }) { return <><PageHeader badge="RETRY SMARTER" title="Mistake Book" subtitle="Every mistake becomes a targeted revision card."/><div className="card-list">{mistakes.map((mistake) => <div className="card mistake-card" key={mistake.wrong}><span className="danger-chip">{mistake.topic}</span><h2>{mistake.wrong}</h2><p>{mistake.fix}</p><div className="actions"><button onClick={() => navigate("Ask Tutor")}>Explain again</button><button onClick={() => navigate("Past Paper Solver")}>Retry question</button></div></div>)}</div></>; }

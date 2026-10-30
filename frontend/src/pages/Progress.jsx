@@ -1,0 +1,3 @@
+import { progressStats, topics } from "../data/appData";
+import { PageHeader, SectionTitle, Stat, TopicRow } from "./shared";
+export default function Progress({ subject }) { const subjectTopics = topics.filter((topic) => topic.subject === subject); const currentTopics = subjectTopics.length ? subjectTopics : topics; return <><PageHeader badge="ANALYTICS" title="Progress" subtitle={`A clear view of your ${subject} preparation.`}/><div className="stats-grid">{progressStats.map((stat) => <Stat key={stat.label} {...stat}/>)}</div><div className="card"><SectionTitle title="Topic mastery"/>{currentTopics.map((topic) => <TopicRow key={topic.id} {...topic}/>)}</div></>; }

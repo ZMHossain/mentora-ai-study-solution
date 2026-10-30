@@ -1,0 +1,3 @@
+import { achievements } from "../data/appData";
+import { PageHeader } from "./shared";
+export default function Achievements() { return <><PageHeader badge="MOTIVATION" title="Achievements" subtitle="Earn badges as you study and keep your streak alive."/><div className="achievement-grid">{achievements.map((achievement) => <div className={achievement.unlocked ? "card badge-card unlocked" : "card badge-card"} key={achievement.name}><div className="badge-medal">{achievement.unlocked ? "✓" : "○"}</div><h2>{achievement.name}</h2><p>{achievement.unlocked ? "Unlocked" : "Keep practising to unlock"}</p></div>)}</div></>; }

@@ -1,0 +1,19 @@
+# Environment and credentials
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated output
+node_modules/
+**/node_modules/
+.vite/
+**/.vite/
+dist/
+**/dist/
+coverage/
+
+# Logs and local files
+*.log
+*.local
+.DS_Store
+Thumbs.db

@@ -1,0 +1,12 @@
+import { paperOptions, subjects } from "../data/appData";
+import { Field, PageHeader } from "./shared";
+export default function PastPaperSolver(p) {
+  const { subject, setSubject, year, setYear, session, setSession, paper, setPaper, questionNo, setQuestionNo, question, setQuestion, fileName, setFileName, opened, openQuestion, reference, showHint, setShowHint, showSolution, setShowSolution } = p;
+  const fields = [
+    ["SUBJECT", subject, setSubject, subjects],
+    ["YEAR", year, setYear, paperOptions.years],
+    ["SESSION", session, setSession, paperOptions.sessions],
+    ["PAPER CODE", paper, setPaper, paperOptions.papers],
+  ];
+  return <><PageHeader badge="EXAM PRACTICE" title="Past Paper Solver" subtitle="Enter a paper reference, paste the question, then study with AI guidance."/><div className="card"><div className="form-grid">{fields.map(([label, value, setValue, options]) => <Field key={label} label={label}><select value={value} onChange={(e) => setValue(e.target.value)}>{options.map((option) => <option key={option}>{option}</option>)}</select></Field>)}</div><Field label="QUESTION NUMBER"><input className="short-input" type="number" min="1" value={questionNo} onChange={(e) => setQuestionNo(e.target.value)}/></Field><Field label="QUESTION TEXT OR YOUR ATTEMPT"><textarea value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Paste the question here, or write your attempt..."/></Field><label className="upload">Upload question photo / PDF<input type="file" accept="image/*,.pdf" onChange={(e) => setFileName(e.target.files[0]?.name || "")}/>{fileName && <span> · {fileName}</span>}</label><button className="primary" onClick={openQuestion}>Open with Mentora AI →</button>{opened && <div className="result"><b>{reference}</b><p>{question || "Question reference received. Paste the actual question or upload a clear image."}</p><div className="actions"><button onClick={() => setShowHint(true)}>Give me a hint</button><button onClick={() => setShowSolution(true)}>Show guided solution</button></div>{showHint && <div className="hint"><b>Hint:</b> Separate the given values, identify the relevant formula or principle, and show your first step.</div>}{showSolution && <div className="solution"><b>Mentora AI guided solution</b><br/>Connect the AI service to generate the formula, substitution, calculation, units and final answer.</div>}</div>}<p className="note">AI can make mistakes. Check important answers with a qualified teacher.</p></div></>;
+}
