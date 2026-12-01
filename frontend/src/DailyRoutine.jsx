@@ -45,23 +45,46 @@ export default function DailyRoutine() {
 
   return (
     <div className="daily-routine">
-      <h1>Daily Routine Planner</h1>
-      <input
-        type="text"
-        placeholder="Add a task..."
-        value={newTask}
-        onChange={(event) => setNewTask(event.target.value)}
-        onKeyDown={(event) => event.key === "Enter" && addTask()}
-      />
-      <button onClick={addTask}>Add Task</button>
+      <header className="daily-routine-header">
+        <span className="eyebrow">YOUR DAY, IN FOCUS</span>
+        <h1>Daily Routine Planner</h1>
+        <p>Make a little progress on the things that matter today.</p>
+      </header>
+      <form
+        className="daily-routine-form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          addTask();
+        }}
+      >
+        <input
+          type="text"
+          placeholder="Add a task..."
+          aria-label="New routine task"
+          value={newTask}
+          onChange={(event) => setNewTask(event.target.value)}
+        />
+        <button type="submit">Add task</button>
+      </form>
       {error && <p role="alert">{error}</p>}
       <ul>
+        {!tasks.length && !error && (
+          <li className="daily-routine-empty">
+            Your list is clear. Add a task to get started.
+          </li>
+        )}
         {tasks.map((task) => (
           <li key={task._id} className={task.completed ? "completed" : ""}>
-            <span role="button" tabIndex="0" onClick={() => toggleComplete(task)}>
+            <button
+              type="button"
+              className="routine-check"
+              onClick={() => toggleComplete(task)}
+              aria-label={`${task.completed ? "Mark incomplete" : "Complete"}: ${task.title}`}
+              aria-pressed={task.completed}
+            >
               {task.completed ? "✓" : " "}
-            </span>
-            {task.title}
+            </button>
+            <span>{task.title}</span>
           </li>
         ))}
       </ul>

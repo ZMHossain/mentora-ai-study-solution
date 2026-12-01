@@ -2,12 +2,14 @@ const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000/api";
 
 export async function apiRequest(path, options = {}) {
   const token = localStorage.getItem("mentora_token");
+  const isFormData =
+    typeof FormData !== "undefined" && options.body instanceof FormData;
   let response;
   try {
     response = await fetch(`${API_URL}${path}`, {
       ...options,
       headers: {
-        "Content-Type": "application/json",
+        ...(!isFormData ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...options.headers,
       },
@@ -16,9 +18,24 @@ export async function apiRequest(path, options = {}) {
     throw new Error(`Unable to connect to the server at ${API_URL}. Make sure the backend is running and try again.`);
   }
 
-  const body = await response.json().catch(() => ({}));
+  const responseText = await response.text();
+  let body = {};
+  if (responseText) {
+    try {
+      const parsedBody = JSON.parse(responseText);
+      if (parsedBody && typeof parsedBody === "object") body = parsedBody;
+    } catch (parseError) {
+      if (!(parseError instanceof SyntaxError)) throw parseError;
+    }
+  }
   if (!response.ok) {
-    throw new Error(body.error || "Something went wrong. Please try again.");
+    const message =
+      typeof body.error === "string"
+        ? body.error
+        : response.status === 404
+          ? `The server could not find ${path}. Restart the backend to load the latest API routes.`
+          : `The server returned HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""}. Please try again.`;
+    throw new Error(message);
   }
   return body;
 }

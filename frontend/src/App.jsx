@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback, useEffect } from "react";
+import { useMemo, useState, useCallback, useEffect, useRef } from "react";
 import DailyRoutine from "./DailyRoutine";
 import "./index.css";
 import DailyTracker from "./DailyTracker";
@@ -6,6 +6,7 @@ import { apiRequest, clearSession, saveSession } from "./api";
 import DashboardPage from "./pages/Dashboard";
 import AskTutorPage from "./pages/AskTutor";
 import PastPaperSolverPage from "./pages/PastPaperSolver";
+import AdminUploadPage from "./pages/AdminUpload";
 import TopicsPage from "./pages/Topics";
 import StudyPlanPage from "./pages/StudyPlan";
 import MistakeBookPage from "./pages/MistakeBook";
@@ -16,13 +17,30 @@ import AchievementsPage from "./pages/Achievements";
 import SavedPage from "./pages/Saved";
 import ProgressPage from "./pages/Progress";
 import ProfilePage from "./pages/Profile";
-import { navigation, subjects } from "./data/appData";
+import AppSidebar from "./Components/AppSidebar";
+import {
+  APP_PAGE_NAMES,
+  getSidebarPageLabel,
+} from "./Components/sidebarNavigation";
+import { subjects } from "./data/appData";
 
 const fontSizes = ["Small", "Medium", "Large"];
 const fontSizePixels = { Small: "14px", Medium: "15px", Large: "17px" };
 
+function getPageFromUrl() {
+  const requestedPage = new URLSearchParams(window.location.search).get("page");
+  return APP_PAGE_NAMES.includes(requestedPage) ? requestedPage : "Dashboard";
+}
+
+function getPageUrl(page) {
+  const url = new URL(window.location.href);
+  if (page === "Dashboard") url.searchParams.delete("page");
+  else url.searchParams.set("page", page);
+  return `${url.pathname}${url.search}${url.hash}`;
+}
+
 export default function App() {
-  const [page, setPage] = useState("Dashboard");
+  const [page, setPage] = useState(getPageFromUrl);
   const [history, setHistory] = useState([]);
   const [authMode, setAuthMode] = useState(null);
   const [signedIn, setSignedIn] = useState(() =>
@@ -38,26 +56,31 @@ export default function App() {
       return "Student";
     }
   });
+  const [isAdmin, setIsAdmin] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("mentora_user") || "{}").isAdmin === true;
+    } catch {
+      return false;
+    }
+  });
   const [profilePicture, setProfilePicture] = useState(
     () => localStorage.getItem("mentora_profile_picture") || "",
   );
   const [authError, setAuthError] = useState("");
   const [authLoading, setAuthLoading] = useState(false);
-  const [subject, setSubject] = useState(subjects[0]);
+  const [subject, setSubject] = useState(() => {
+    const savedSubject = localStorage.getItem("mentora_subject");
+    return subjects.includes(savedSubject) ? savedSubject : subjects[0];
+  });
   const [language, setLanguage] = useState("English");
-  const [year, setYear] = useState("2024");
-  const [session, setSession] = useState("Oct/Nov");
-  const [paper, setPaper] = useState("22");
-  const [questionNo, setQuestionNo] = useState("5");
-  const [question, setQuestion] = useState("");
-  const [fileName, setFileName] = useState("");
-  const [opened, setOpened] = useState(false);
-  const [showHint, setShowHint] = useState(false);
-  const [showSolution, setShowSolution] = useState(false);
   const [flashIndex, setFlashIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [sidebarView, setSidebarView] = useState("learning");
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(
+    () => localStorage.getItem("mentora_sidebar_collapsed") === "true",
+  );
+  const sidebarRef = useRef(null);
+  const pageRef = useRef(page);
   const [fontSize, setFontSize] = useState(() => {
     const savedSize = localStorage.getItem("mentora_font_size");
     return fontSizes.includes(savedSize) ? savedSize : "Medium";
@@ -68,10 +91,109 @@ export default function App() {
     localStorage.setItem("mentora_font_size", fontSize);
   }, [fontSize]);
 
+  useEffect(() => {
+    localStorage.setItem("mentora_subject", subject);
+  }, [subject]);
+
+  useEffect(() => {
+    localStorage.setItem("mentora_sidebar_collapsed", String(sidebarCollapsed));
+  }, [sidebarCollapsed]);
+
+  useEffect(() => {
+    pageRef.current = page;
+  }, [page]);
+
+  useEffect(() => {
+    function handlePopState() {
+      const nextPage = getPageFromUrl();
+      const currentPage = pageRef.current;
+      pageRef.current = nextPage;
+      setPage(nextPage);
+      setSidebarOpen(false);
+      setHistory((items) => {
+        if (items[items.length - 1] === nextPage) return items.slice(0, -1);
+        return nextPage === currentPage ? items : [...items, currentPage];
+      });
+    }
+
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, []);
+
+  useEffect(() => {
+    if (!sidebarOpen) return undefined;
+    const previouslyFocused = document.activeElement;
+    const previousBodyOverflow = document.body.style.overflow;
+
+    function getFocusableItems() {
+      return [...(sidebarRef.current?.querySelectorAll(
+        'button:not(:disabled), select:not(:disabled)',
+      ) || [])].filter((element) => element.getClientRects().length > 0);
+    }
+
+    function handleDrawerKeyDown(event) {
+      if (event.key === "Escape") {
+        setSidebarOpen(false);
+        return;
+      }
+      if (event.key !== "Tab") return;
+
+      const focusableItems = getFocusableItems();
+      if (!focusableItems.length) return;
+      const firstItem = focusableItems[0];
+      const lastItem = focusableItems[focusableItems.length - 1];
+      if (!focusableItems.includes(document.activeElement)) {
+        event.preventDefault();
+        (event.shiftKey ? lastItem : firstItem).focus();
+      } else if (event.shiftKey && document.activeElement === firstItem) {
+        event.preventDefault();
+        lastItem.focus();
+      } else if (!event.shiftKey && document.activeElement === lastItem) {
+        event.preventDefault();
+        firstItem.focus();
+      }
+    }
+
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", handleDrawerKeyDown);
+    sidebarRef.current?.querySelector(".sidebar-mobile-close")?.focus();
+    return () => {
+      document.body.style.overflow = previousBodyOverflow;
+      document.removeEventListener("keydown", handleDrawerKeyDown);
+      previouslyFocused?.focus?.();
+    };
+  }, [sidebarOpen]);
+
+  useEffect(() => {
+    if (!localStorage.getItem("mentora_token")) return undefined;
+
+    let active = true;
+    apiRequest("/auth/me")
+      .then((user) => {
+        if (!active) return;
+        setIsAdmin(user.isAdmin === true);
+        if (user.name) setUserName(user.name.split(" ")[0]);
+        const storedUser = JSON.parse(
+          localStorage.getItem("mentora_user") || "{}",
+        );
+        localStorage.setItem(
+          "mentora_user",
+          JSON.stringify({ ...storedUser, ...user }),
+        );
+      })
+      .catch((error) => {
+        if (active) {
+          console.error("Unable to refresh the signed-in user:", error);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   const isBangla = language === "বাংলা";
-  const pageTitle = isBangla
-    ? navigation.find((item) => item.name === page)?.banglaName || page
-    : page;
+  const pageTitle = getSidebarPageLabel(page);
 
   const greeting = signedIn
     ? `Good afternoon, ${userName} 👋`
@@ -79,12 +201,13 @@ export default function App() {
       ? "শুভ অপরাহ্ন, শিক্ষার্থী 👋"
       : "Good afternoon, learner 👋";
 
-  const reference = `${subject} · ${year} · ${session} · Paper ${paper} · Question ${questionNo}`;
-
   const navigate = useCallback(
     function (nextPage) {
       setSidebarOpen(false);
       if (nextPage === page) return;
+      if (!APP_PAGE_NAMES.includes(nextPage)) return;
+      window.history.pushState({ mentoraPage: nextPage }, "", getPageUrl(nextPage));
+      pageRef.current = nextPage;
       setHistory((items) => [...items, page]);
       setPage(nextPage);
     },
@@ -92,15 +215,13 @@ export default function App() {
   );
 
   const common = useMemo(
-    () => ({ subject, setSubject, isBangla, navigate }),
-    [subject, isBangla, navigate],
+    () => ({ subject, setSubject, isBangla, navigate, isAdmin }),
+    [subject, isBangla, navigate, isAdmin],
   );
 
   function goBack() {
     if (!history.length) return;
-    const previous = history[history.length - 1];
-    setPage(previous);
-    setHistory((items) => items.slice(0, -1));
+    window.history.back();
   }
 
   async function submitAuth(event) {
@@ -122,6 +243,7 @@ export default function App() {
       );
       saveSession(result);
       setUserName(result.user.name.split(" ")[0]);
+      setIsAdmin(result.user.isAdmin === true);
       setSignedIn(true);
       setAuthMode(null);
     } catch (error) {
@@ -134,129 +256,56 @@ export default function App() {
   function logOut() {
     clearSession();
     setSignedIn(false);
+    setIsAdmin(false);
     setUserName("Student");
+    window.history.replaceState(
+      { mentoraPage: "Dashboard" },
+      "",
+      getPageUrl("Dashboard"),
+    );
+    pageRef.current = "Dashboard";
     setPage("Dashboard");
     setHistory([]);
-    setSidebarView("learning");
     setSidebarOpen(false);
   }
 
-  function openQuestion() {
-    setOpened(true);
-    setShowHint(false);
-    setShowSolution(false);
-  }
-
   return (
-    <div className="app-shell">
+    <div className={`app-shell${sidebarCollapsed ? " sidebar-is-collapsed" : ""}`}>
       {sidebarOpen && (
-        <div
-          className="sidebar-overlay"
+        <button
+          className="app-sidebar-backdrop"
+          type="button"
+          aria-label="Close navigation"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      <aside className={`sidebar${sidebarOpen ? " open" : ""}`}>
-        <button
-          className="brand brand-button"
-          onClick={() =>
-            setSidebarView((view) =>
-              view === "learning" ? "settings" : "learning",
-            )
-          }
-          aria-expanded={sidebarView === "settings"}
-          aria-label={
-            sidebarView === "learning"
-              ? "Open settings menu"
-              : "Return to learning menu"
-          }
-        >
-          <span className="brand-logo">✦</span>
-          <span>Mentora AI</span>
-        </button>
-        {sidebarView === "learning" ? (
-          <>
-            <div className="course">
-              <small>{isBangla ? "সক্রিয় কোর্স" : "ACTIVE COURSE"}</small>
-              <strong>{subject}</strong>
-            </div>
-            <nav aria-label="Main navigation">
-              {navigation.map((item) => (
-                <button
-                  key={item.name}
-                  className={
-                    page === item.name ? "nav-item active" : "nav-item"
-                  }
-                  onClick={() => navigate(item.name)}
-                >
-                  <span>{item.icon}</span>
-                  {isBangla ? item.banglaName : item.name}
-                </button>
-              ))}
-            </nav>
-            <p className="side-note">
-              Built for Cambridge students
-              <br />
-              Bangladesh · বাংলা + English
-            </p>
-          </>
-        ) : (
-          <nav
-            className="settings-navigation"
-            aria-label="Settings and information"
-          >
-            <p className="sidebar-section-title">SETTINGS</p>
-            <button
-              className={
-                page === "General Settings" ? "nav-item active" : "nav-item"
-              }
-              onClick={() => navigate("General Settings")}
-            >
-              <span>⚙</span>General Settings
-            </button>
-            <button
-              className={page === "Profile" ? "nav-item active" : "nav-item"}
-              onClick={() => navigate("Profile")}
-            >
-              <span>👤</span>Profile
-            </button>
-            <p className="sidebar-section-title sidebar-section-spaced">
-              INFORMATION
-            </p>
-            <button
-              className={page === "FAQ" ? "nav-item active" : "nav-item"}
-              onClick={() => navigate("FAQ")}
-            >
-              <span>?</span>FAQ
-            </button>
-            <button
-              className={page === "About Us" ? "nav-item active" : "nav-item"}
-              onClick={() => navigate("About Us")}
-            >
-              <span>ⓘ</span>About Us
-            </button>
-            <button className="nav-item logout-nav-item" onClick={logOut}>
-              <span>↪</span>Log out
-            </button>
-            <button
-              className="nav-item back-to-learning"
-              onClick={() => setSidebarView("learning")}
-            >
-              <span>←</span>Back to learning
-            </button>
-          </nav>
-        )}
-      </aside>
+      <AppSidebar
+        sidebarRef={sidebarRef}
+        page={page}
+        subject={subject}
+        setSubject={setSubject}
+        subjects={subjects}
+        collapsed={sidebarCollapsed}
+        onToggleCollapsed={() => setSidebarCollapsed((value) => !value)}
+        mobileOpen={sidebarOpen}
+        onCloseMobile={() => setSidebarOpen(false)}
+        onNavigate={navigate}
+        isAdmin={isAdmin}
+        onLogout={logOut}
+      />
 
-      <main className="main">
+      <main className="main" inert={sidebarOpen}>
         <header className="topbar">
           <div className="breadcrumb-wrap">
             <button
               className="hamburger"
-              onClick={() => setSidebarOpen((v) => !v)}
-              aria-label="Toggle menu"
+              onClick={() => setSidebarOpen((value) => !value)}
+              aria-label={sidebarOpen ? "Close navigation" : "Open navigation"}
+              aria-expanded={sidebarOpen}
+              aria-controls="app-navigation"
             >
-              ☰
+              <span aria-hidden="true">☰</span>
             </button>
             <button
               className="back-button"
@@ -282,6 +331,18 @@ export default function App() {
               <i>/</i>
               <span className={isBangla ? "selected" : ""}>বাং</span>
             </button>
+            {signedIn && (
+              <button
+                className="upgrade-button"
+                type="button"
+                onClick={() => navigate("Profile")}
+              >
+                Upgrade
+                <svg viewBox="0 0 16 16" aria-hidden="true">
+                  <path d="M5 11 11 5M5 5h6v6" />
+                </svg>
+              </button>
+            )}
             {!signedIn ? (
               <>
                 <button
@@ -304,7 +365,11 @@ export default function App() {
                 aria-label={`Open profile for ${userName}`}
               >
                 {profilePicture ? (
-                  <img className="user-chip-picture" src={profilePicture} alt="" />
+                  <img
+                    className="user-chip-picture"
+                    src={profilePicture}
+                    alt=""
+                  />
                 ) : (
                   <span className="user-chip-initials" aria-hidden="true">
                     {userName.slice(0, 2).toUpperCase()}
@@ -325,31 +390,12 @@ export default function App() {
           {page === "Ask Tutor" && <AskTutorPage {...common} />}
           {page === "Past Paper Solver" && (
             <PastPaperSolverPage
-              {...{
-                subject,
-                setSubject,
-                year,
-                setYear,
-                session,
-                setSession,
-                paper,
-                setPaper,
-                questionNo,
-                setQuestionNo,
-                question,
-                setQuestion,
-                fileName,
-                setFileName,
-                opened,
-                openQuestion,
-                reference,
-                showHint,
-                setShowHint,
-                showSolution,
-                setShowSolution,
-                isBangla,
-              }}
+              subject={subject}
+              signedIn={signedIn}
             />
+          )}
+          {page === "Admin Upload" && isAdmin && (
+            <AdminUploadPage subject={subject} />
           )}
           {page === "Topics" && <TopicsPage {...common} />}
           {page === "Study Plan" && <StudyPlanPage {...common} />}
@@ -441,7 +487,12 @@ function AuthModal({ mode, setMode, onSubmit, isBangla, error, loading }) {
             {signup && (
               <>
                 <label>FULL NAME</label>
-                <input name="name" autoComplete="name" placeholder="e.g. Zihad Ahmed" required />
+                <input
+                  name="name"
+                  autoComplete="name"
+                  placeholder="e.g. Zihad Ahmed"
+                  required
+                />
               </>
             )}
             <label>EMAIL ADDRESS</label>

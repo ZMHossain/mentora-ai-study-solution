@@ -5,24 +5,6 @@ export const subjects = [
   "Mathematics D 4024",
 ];
 
-export const navigation = [
-  { name: "Dashboard", icon: "⌂", banglaName: "ড্যাশবোর্ড" },
-  { name: "DailyRoutine", icon: "⏱", banglaName: "দৈনিক রুটিন" },
-  { name: "DailyTracker", icon: "📊", banglaName: "দৈনিক ট্র্যাকার" },
-  { name: "Ask Tutor", icon: "✦", banglaName: "AI টিউটর" },
-  { name: "Past Paper Solver", icon: "⌕", banglaName: "পাস্ট পেপার" },
-  { name: "Topics", icon: "▦", banglaName: "টপিক" },
-  { name: "Study Plan", icon: "☑", banglaName: "স্টাডি প্ল্যান" },
-  { name: "Mistake Book", icon: "!", banglaName: "ভুলের খাতা" },
-  { name: "Mock Exam", icon: "⏱", banglaName: "মক পরীক্ষা" },
-  { name: "Notes", icon: "✎", banglaName: "নোটস" },
-  { name: "Flashcards", icon: "◇", banglaName: "ফ্ল্যাশকার্ড" },
-  { name: "Achievements", icon: "★", banglaName: "অর্জন" },
-  { name: "Saved", icon: "♡", banglaName: "সেভড" },
-  { name: "Progress", icon: "◔", banglaName: "অগ্রগতি" },
-  { name: "Profile", icon: "👤", banglaName: "প্রোফাইল" },
-];
-
 export const topics = [
   { id: "motion-forces-energy", subject: "Physics 5054", name: "Motion, forces and energy", progress: 68, status: "Exam style", tag: "Mechanics" },
   { id: "thermal-physics", subject: "Physics 5054", name: "Thermal physics", progress: 38, status: "Start here", tag: "Heat" },
@@ -68,16 +50,16 @@ export const topics = [
 ];
 
 export const dashboardCards = [
-  { title: "Ask AI Tutor", text: "Get hints, check your answer and learn step-by-step.", action: "Start asking →", target: "Ask Tutor" },
-  { title: "Past Paper Solver", text: "Practise {subject} with exam-style guidance.", action: "Open solver →", target: "Past Paper Solver" },
-  { title: "Study Plan", text: "Follow a smart weekly plan made for your target grade.", action: "View plan →", target: "Study Plan" },
+  { text: "Get hints, check your answer and learn step-by-step.", action: "Open AI Tutor →", target: "Ask Tutor" },
+  { text: "Practise {subject} with exam-style guidance.", action: "Practise Past Papers →", target: "Past Paper Solver" },
+  { text: "Follow a smart weekly plan made for your target grade.", action: "View Study Plan →", target: "Study Plan" },
 ];
 
 export const quickActions = [
-  { label: "⚠ Review mistakes", target: "Mistake Book" },
-  { label: "⏱ Start mock exam", target: "Mock Exam" },
-  { label: "✎ Generate revision notes", target: "Notes" },
-  { label: "◇ Practise flashcards", target: "Flashcards" },
+  { label: "Mistake Book", target: "Mistake Book" },
+  { label: "Mock Exams", target: "Mock Exam" },
+  { label: "Library · Notes", target: "Notes" },
+  { label: "Flashcards", target: "Flashcards" },
 ];
 
 export const tutorModes = {
@@ -143,7 +125,7 @@ export const topicNames = topics.map(({ name }) => name);
 export const paperOptions = {
   years: ["2025", "2024", "2023"],
   sessions: ["Oct/Nov", "May/June"],
-  papers: ["22", "21", "23"],
+  papers: ["22", "21", "23", "11", "12", "13"],
 };
 
 export const studyTasks = [
