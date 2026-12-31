@@ -246,8 +246,12 @@ option{background-color:#fff;color:#0d253d}
 .upload:hover{border-color:var(--primary);color:var(--primary)}
 .upload input[type="file"]{display:none}
 .upload span{color:var(--muted);font-size:.76rem}
-.upload .file-clear{margin-left:auto;width:20px;height:20px;border:0;border-radius:50%;background:rgba(239,68,68,.12);color:var(--danger);font-size:1rem;line-height:1;cursor:pointer}
+.upload .file-clear{flex-shrink:0;margin-left:auto;width:24px;height:24px;border:0;border-radius:50%;background:rgba(239,68,68,.12);color:var(--danger);font-size:1rem;line-height:1;cursor:pointer}
 .upload .file-clear:hover{background:rgba(239,68,68,.22)}
+@media(pointer:coarse){.upload .file-clear{width:44px;height:44px}}
+.upload-hint{color:var(--muted);font-size:.76rem;line-height:1.4}
+.tutor-panel .spinner,.follow-up-box .spinner{display:inline-block;width:16px;height:16px;flex:0 0 16px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;vertical-align:-3px;animation:past-paper-spin .7s linear infinite}
+@media(prefers-reduced-motion:reduce){.tutor-panel .spinner,.follow-up-box .spinner{animation:none}}
 
 .segmented{display:flex;background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:var(--r-sm);padding:3px;gap:2px;margin-top:14px}
 .segmented button{flex:1;padding:7px 8px;border-radius:6px;border:none;background:none;color:var(--text-2);font-size:.81rem;font-weight:500;cursor:pointer;transition:all var(--t)}
