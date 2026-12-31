@@ -5,6 +5,7 @@ import "dotenv/config";
 import connectDB from "./config/db.js";
 import authRoutes from "./routes/authRouter.js";
 import routineRoutes from "./routes/routineRoutes.js";
+import studentRoutes from "./routes/studentRoutes.js";
 import aiRoutes from "./routes/aiRoutes.js";
 import pastPaperRoutes from "./routes/pastPaperRoutes.js";
 
@@ -21,6 +22,7 @@ connectDB();
 // API Routes
 app.use("/api/auth", authRoutes);
 app.use("/api/routine", routineRoutes);
+app.use("/api/student", studentRoutes);
 app.use("/api/tutor", aiRoutes);
 app.use("/api/past-papers", pastPaperRoutes);
 app.use("/api", aiRoutes); // /api/evaluate এর জন্য

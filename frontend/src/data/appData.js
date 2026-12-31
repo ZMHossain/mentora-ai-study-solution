@@ -136,11 +136,6 @@ export const studyTasks = [
 ];
 
 export const weekDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-export const mistakes = [
-  { topic: "Electricity", wrong: "Forgot to convert mA to A", fix: "Use SI units before substituting." },
-  { topic: "Forces", wrong: "Used mass instead of weight", fix: "Weight = mass × gravitational field strength." },
-  { topic: "Waves", wrong: "Mixed up frequency and period", fix: "f = 1 / T." },
-];
 
 export const examFeedback = [
   "Score and topic breakdown",
@@ -162,19 +157,6 @@ export const achievements = [
   { name: "Electricity Master", unlocked: false },
   { name: "Perfect Score", unlocked: false },
   { name: "Formula Hero", unlocked: false },
-];
-
-export const savedQuestions = [
-  { title: "Physics 5054 · 2024 Oct/Nov · Paper 22 Q5", topic: "Forces & motion", date: "Saved yesterday" },
-  { title: "Chemistry 5070 · Mole concept practice", topic: "Stoichiometry", date: "Saved 2 days ago" },
-  { title: "Additional Math · Differentiation", topic: "Calculus", date: "Saved last week" },
-];
-
-export const progressStats = [
-  { value: "68%", label: "Overall accuracy" },
-  { value: "18", label: "Questions attempted" },
-  { value: "3", label: "Day streak" },
-  { value: "24m", label: "This week" },
 ];
 
 export const noteTopics = {

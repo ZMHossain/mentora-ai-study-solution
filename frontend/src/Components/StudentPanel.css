@@ -1,0 +1,37 @@
+.spinner{display:inline-block;width:16px;height:16px;flex:0 0 16px;border:2px solid var(--border-h);border-top-color:var(--primary);border-radius:50%;animation:student-spin .7s linear infinite}
+.primary .spinner{border-color:rgba(255,255,255,.45);border-top-color:#fff}
+@keyframes student-spin{to{transform:rotate(360deg)}}
+.student-empty{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:32px}
+.student-empty h2{color:var(--text);font-size:20px;font-weight:300;letter-spacing:-.2px;line-height:1.4}
+.student-empty p{max-width:60ch;color:var(--text-2);font-size:15px;line-height:1.4}
+.student-empty .primary{margin-top:8px!important}
+.student-loading{display:flex;align-items:center;gap:12px;color:var(--text-2);font-size:15px}
+.student-error{width:100%;color:var(--danger);font-size:13px;line-height:1.4}
+.student-toolbar{display:flex;justify-content:flex-end;margin-bottom:16px}
+.student-card{display:flex;flex-direction:column;gap:12px;padding:24px}
+.student-card-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:var(--muted);font-size:13px}
+.student-topic{padding:4px 8px;border-radius:9999px;background:#b9b9f9;color:var(--primary-dk);font-size:12px}
+.student-question{color:var(--text);font-size:16px;line-height:1.5}
+.student-answers{display:grid;gap:12px}
+.student-answers dt{margin-bottom:4px;color:var(--muted);font-size:13px}
+.student-answers dd{color:var(--text-2);font-size:15px;line-height:1.5}
+.student-card .actions{align-items:center;margin-bottom:0}
+.student-card .actions button{display:inline-flex;min-height:40px;align-items:center;justify-content:center;gap:8px;padding:8px 16px;border-radius:9999px}
+.student-card .actions button:disabled{opacity:.55;cursor:not-allowed}
+.student-card .actions .remove-confirm{border-color:var(--danger);color:var(--danger)}
+.mistake-form{margin-bottom:16px;padding:24px}
+.mistake-form h2{margin-bottom:16px;color:var(--text);font-size:20px;font-weight:300;letter-spacing:-.2px}
+.mistake-form .field>label,.mistake-form .field{min-width:0}
+.mistake-form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mistake-form-actions .primary{display:inline-flex;align-items:center;gap:8px}
+.mistake-form-actions button:disabled{opacity:.55;cursor:not-allowed}
+.progress-stats .stat-card b{background:none;color:var(--text);font-size:32px;font-weight:300;letter-spacing:-.64px;-webkit-text-fill-color:currentColor}
+.progress-stats .stat-card span{font-size:13px}
+.progress-topics{list-style:none}
+.progress-topics li{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:12px 0;border-top:1px solid var(--border)}
+.progress-topics b{color:var(--text);font-size:15px;font-weight:400}
+.progress-topics span{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.progress-note{padding-top:12px;border-top:1px solid var(--border);color:var(--muted);font-size:13px;line-height:1.4}
+@media(max-width:768px){.student-card .actions button{min-height:44px}}
+@media(max-width:480px){.student-card .actions{align-items:stretch}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none}}

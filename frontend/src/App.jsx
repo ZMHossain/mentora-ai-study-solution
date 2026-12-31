@@ -253,6 +253,16 @@ export default function App() {
     }
   }
 
+  // Also used when a stored login has expired, so the stale one is dropped first.
+  function requestLogin() {
+    clearSession();
+    setSignedIn(false);
+    setIsAdmin(false);
+    setUserName("Student");
+    setAuthError("");
+    setAuthMode("login");
+  }
+
   function logOut() {
     clearSession();
     setSignedIn(false);
@@ -399,7 +409,13 @@ export default function App() {
           )}
           {page === "Topics" && <TopicsPage {...common} />}
           {page === "Study Plan" && <StudyPlanPage {...common} />}
-          {page === "Mistake Book" && <MistakeBookPage {...common} />}
+          {page === "Mistake Book" && (
+            <MistakeBookPage
+              signedIn={signedIn}
+              onLogin={requestLogin}
+              {...common}
+            />
+          )}
           {page === "Mock Exam" && <MockExamPage {...common} />}
           {page === "Notes" && <NotesPage {...common} />}
           {page === "Flashcards" && (
@@ -412,8 +428,20 @@ export default function App() {
             />
           )}
           {page === "Achievements" && <AchievementsPage {...common} />}
-          {page === "Saved" && <SavedPage {...common} />}
-          {page === "Progress" && <ProgressPage {...common} />}
+          {page === "Saved" && (
+            <SavedPage
+              signedIn={signedIn}
+              onLogin={requestLogin}
+              {...common}
+            />
+          )}
+          {page === "Progress" && (
+            <ProgressPage
+              signedIn={signedIn}
+              onLogin={requestLogin}
+              {...common}
+            />
+          )}
           {(page === "Profile" || page === "General Settings") && (
             <ProfilePage
               view={page === "Profile" ? "profile" : "settings"}

@@ -6,8 +6,9 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "migrate:mistake-owners": "node scripts/migrateMistakeOwners.js",
     "seed:past-paper-demo": "node scripts/seedPastPaperDemo.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test"
   },
   "keywords": [],
   "author": "",
