@@ -3,6 +3,9 @@ import { apiRequest } from "../api";
 import { paperOptions, subjects } from "../data/appData";
 import { Field } from "./shared";
 import PastPaperQuestion from "./PastPaperQuestion";
+import MathText from "../Components/MathText";
+import PastPaperSolution from "../Components/PastPaperSolution";
+import TutorIllustration from "../Components/TutorIllustration";
 
 const MAX_FILE_SIZE = 20 * 1024 * 1024;
 const ACCEPTED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
@@ -37,7 +40,7 @@ export default function PastPaperSolver({ subject, signedIn }) {
   const [solving, setSolving] = useState(false);
   const [error, setError] = useState("");
   const [followUp, setFollowUp] = useState("");
-  const [followUpAnswer, setFollowUpAnswer] = useState("");
+  const [followUpAnswer, setFollowUpAnswer] = useState(null);
   const [followUpError, setFollowUpError] = useState("");
   const [followUpLoading, setFollowUpLoading] = useState(false);
   const [activeStep, setActiveStep] = useState(null);
@@ -86,7 +89,7 @@ export default function PastPaperSolver({ subject, signedIn }) {
     setDocumentMismatchWarnings([]);
     setMismatchAcknowledged(false);
     setFollowUp("");
-    setFollowUpAnswer("");
+    setFollowUpAnswer(null);
     setFollowUpError("");
     setActiveStep(null);
   }
@@ -275,9 +278,15 @@ export default function PastPaperSolver({ subject, signedIn }) {
 
     setFollowUpLoading(true);
     setFollowUpError("");
-    setFollowUpAnswer("");
+    setFollowUpAnswer(null);
+    // Leave out the illustration: it is a base64 image far larger than the
+    // server's context limit. The question is sent separately.
     const solutionContext = {
-      ...solution,
+      questionLabel: solution.questionLabel,
+      finalAnswer: solution.finalAnswer,
+      finalAnswerMark: solution.finalAnswerMark,
+      steps: solution.steps,
+      examinerPitfall: solution.examinerPitfall,
       ...(activeStep === null
         ? {}
         : { selectedStep: solution.steps[activeStep] }),
@@ -288,6 +297,7 @@ export default function PastPaperSolver({ subject, signedIn }) {
         method: "POST",
         body: JSON.stringify({
           questionText: solution.questionText,
+          questionParts: solution.questionParts,
           solutionContext: JSON.stringify(solutionContext),
           prompt,
         }),
@@ -295,7 +305,7 @@ export default function PastPaperSolver({ subject, signedIn }) {
       if (!result.answer) {
         throw new Error("Mentora returned no response. Try again.");
       }
-      setFollowUpAnswer(result.answer);
+      setFollowUpAnswer(result);
       if (promptOverride) setFollowUp(promptOverride);
     } catch (requestError) {
       setFollowUpError(requestError.message);
@@ -612,7 +622,7 @@ export default function PastPaperSolver({ subject, signedIn }) {
                         setActiveSolutionIndex(Number(event.target.value));
                         setActiveStep(null);
                         setFollowUp("");
-                        setFollowUpAnswer("");
+                        setFollowUpAnswer(null);
                       }}
                     >
                       {solutionResult.solutions.map((solution, index) => (
@@ -636,57 +646,10 @@ export default function PastPaperSolver({ subject, signedIn }) {
                       {solutionResult.notFoundQuestions.join(", ")}
                     </p>
                   )}
-                  <p className="past-paper-question-excerpt">
-                    {activeSolution.questionText}
-                  </p>
-                  <div className="past-paper-final-answer">
-                    <div className="past-paper-answer-heading">
-                      <h3>Final Answer</h3>
-                      {activeSolution.finalAnswerMark && (
-                        <span className="past-paper-mark-badge">
-                          {activeSolution.finalAnswerMark}
-                        </span>
-                      )}
-                    </div>
-                    <p>{activeSolution.finalAnswer}</p>
-                  </div>
-
-                  <section className="past-paper-steps">
-                    <h3>Step-by-Step Explanation</h3>
-                    <ol>
-                      {activeSolution.steps.map((step, index) => (
-                        <li key={`${index}-${step.explanation}`}>
-                          <div className="past-paper-step-copy">
-                            {step.equation && (
-                              <pre className="past-paper-equation">
-                                {step.equation}
-                              </pre>
-                            )}
-                            <p>{step.explanation}</p>
-                            <button
-                              className="past-paper-step-question"
-                              type="button"
-                              onClick={() => askAboutStep(index)}
-                            >
-                              Ask about this step
-                            </button>
-                          </div>
-                          {step.mark && (
-                            <span className="past-paper-mark-badge">
-                              {step.mark}
-                            </span>
-                          )}
-                        </li>
-                      ))}
-                    </ol>
-                  </section>
-
-                  {activeSolution.examinerPitfall && (
-                    <aside className="past-paper-pitfall">
-                      <h3>Examiner Pitfall</h3>
-                      <p>{activeSolution.examinerPitfall}</p>
-                    </aside>
-                  )}
+                  <PastPaperSolution
+                    solution={activeSolution}
+                    onAskAboutStep={askAboutStep}
+                  />
 
                   {!markSchemePdf && (
                     <p className="past-paper-generated-note">
@@ -789,7 +752,10 @@ export default function PastPaperSolver({ subject, signedIn }) {
                           role="status"
                         >
                           <strong>Mentora AI</strong>
-                          <p>{followUpAnswer}</p>
+                          <MathText>{followUpAnswer.answer}</MathText>
+                          <TutorIllustration
+                            illustration={followUpAnswer.illustration}
+                          />
                         </div>
                       )}
                     </form>
