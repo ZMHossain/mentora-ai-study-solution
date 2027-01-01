@@ -1,28 +1,45 @@
-import { topics } from "../data/appData";
-import { PageHeader, ProgressBar } from "./shared";
+import { StudentNotice } from "../Components/StudentPanel";
+import { getTopicsForSubject } from "../data/appData";
+import { describeActivity } from "../utils/describeActivity";
+import { formatDate } from "../utils/formatDate";
+import useStudentData from "../utils/useStudentData";
+import { PageHeader } from "./shared";
 
-export default function Topics({ navigate, subject }) {
-  const subjectTopics = topics.filter((topic) => topic.subject === subject);
+export default function Topics({ navigate, subject, signedIn, onLogin }) {
+  const state = useStudentData(
+    `/student/progress?subject=${encodeURIComponent(subject)}`,
+    signedIn,
+  );
+  const activity = new Map(state.data?.topics.map((topic) => [topic.topic, topic]));
+
+  function describe(name) {
+    if (!state.data) return "";
+    const topic = activity.get(name);
+    return topic
+      ? `${describeActivity(topic)} · last on ${formatDate(topic.lastActivity)}`
+      : "Not started yet";
+  }
+
   return (
     <>
       <PageHeader
         badge="TOPIC LIBRARY"
         title="Topics"
-        subtitle={`Choose a ${subject} topic and continue from your level.`}
+        subtitle={`Every ${subject} topic, with your own work on each one.`}
       />
+      <StudentNotice signedIn={signedIn} onLogin={onLogin} what="progress" state={state} />
       <div className="topic-grid">
-        {subjectTopics.map((topic) => (
+        {getTopicsForSubject(subject).map((topic) => (
           <div className="card topic-card" key={topic.id}>
-            <div className="topic-icon">{topic.tag[0]}</div>
+            <div className="topic-icon" aria-hidden="true">{topic.tag[0]}</div>
             <h2>{topic.name}</h2>
-            <p>{topic.status}</p>
-            <ProgressBar value={topic.progress} />
+            <p>{describe(topic.name)}</p>
             <div className="topic-actions">
               <button
                 className="secondary"
                 onClick={() => navigate("Ask Tutor")}
               >
-                Start learning
+                {activity.has(topic.name) ? "Keep learning" : "Start learning"}
               </button>
               <button
                 className="topic-notes-button"

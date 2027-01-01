@@ -6,53 +6,53 @@ export const subjects = [
 ];
 
 export const topics = [
-  { id: "motion-forces-energy", subject: "Physics 5054", name: "Motion, forces and energy", progress: 68, status: "Exam style", tag: "Mechanics" },
-  { id: "thermal-physics", subject: "Physics 5054", name: "Thermal physics", progress: 38, status: "Start here", tag: "Heat" },
-  { id: "waves", subject: "Physics 5054", name: "Waves", progress: 56, status: "Review", tag: "Waves" },
-  { id: "electricity-magnetism", subject: "Physics 5054", name: "Electricity and magnetism", progress: 52, status: "Needs practice", tag: "Fields" },
-  { id: "nuclear-physics", subject: "Physics 5054", name: "Nuclear physics", progress: 44, status: "Needs practice", tag: "Nuclear" },
-  { id: "space-physics", subject: "Physics 5054", name: "Space physics", progress: 35, status: "Start here", tag: "Space" },
-  { id: "number", subject: "Mathematics D 4024", name: "Number", description: "সংখ্যার ধরন, চারটি অপারেশন, exponential growth & decay, surds", progress: 64, status: "Improving", tag: "Number" },
-  { id: "algebra-graphs", subject: "Mathematics D 4024", name: "Algebra and graphs", description: "algebraic manipulation, algebraic fractions, equations, inequalities, sequences, proportion, graphs", progress: 58, status: "Review", tag: "Algebra" },
-  { id: "coordinate-geometry", subject: "Mathematics D 4024", name: "Coordinate geometry", progress: 73, status: "Strong", tag: "Graphs" },
-  { id: "geometry", subject: "Mathematics D 4024", name: "Geometry", description: "geometrical terms, constructions, scale drawings, similarity, angles", progress: 61, status: "Improving", tag: "Geometry" },
-  { id: "mensuration", subject: "Mathematics D 4024", name: "Mensuration", description: "units of measure, perimeter, area, volume", progress: 49, status: "Needs practice", tag: "Measure" },
-  { id: "trigonometry", subject: "Mathematics D 4024", name: "Trigonometry", progress: 59, status: "Review", tag: "Angles" },
-  { id: "transformations-vectors", subject: "Mathematics D 4024", name: "Transformations and vectors", progress: 46, status: "Needs practice", tag: "Vectors" },
-  { id: "probability", subject: "Mathematics D 4024", name: "Probability", progress: 54, status: "Review", tag: "Chance" },
-  { id: "statistics", subject: "Mathematics D 4024", name: "Statistics", description: "data classification, averages, measures of spread, charts & diagrams, cumulative frequency, histograms", progress: 41, status: "Needs practice", tag: "Data" },
-  { id: "functions", subject: "Additional Mathematics 4037", name: "Functions", progress: 64, status: "Improving", tag: "Functions" },
-  { id: "quadratic-functions", subject: "Additional Mathematics 4037", name: "Quadratic functions", progress: 55, status: "Review", tag: "Quadratic" },
-  { id: "factors-polynomials", subject: "Additional Mathematics 4037", name: "Factors of polynomials", progress: 48, status: "Needs practice", tag: "Algebra" },
-  { id: "equations-inequalities-graphs", subject: "Additional Mathematics 4037", name: "Equations, inequalities and graphs", progress: 52, status: "Review", tag: "Graphs" },
-  { id: "simultaneous-equations", subject: "Additional Mathematics 4037", name: "Simultaneous equations", progress: 57, status: "Improving", tag: "Equations" },
-  { id: "logarithmic-exponential", subject: "Additional Mathematics 4037", name: "Logarithmic and exponential functions", progress: 43, status: "Needs practice", tag: "Functions" },
-  { id: "straight-line-graphs", subject: "Additional Mathematics 4037", name: "Straight-line graphs", progress: 62, status: "Improving", tag: "Graphs" },
-  { id: "circle-coordinate-geometry", subject: "Additional Mathematics 4037", name: "Coordinate geometry of the circle", progress: 35, status: "Start here", tag: "Circles" },
-  { id: "circular-measure", subject: "Additional Mathematics 4037", name: "Circular measure", progress: 47, status: "Needs practice", tag: "Circles" },
-  { id: "additional-trigonometry", subject: "Additional Mathematics 4037", name: "Trigonometry", progress: 59, status: "Review", tag: "Angles" },
-  { id: "permutations-combinations", subject: "Additional Mathematics 4037", name: "Permutations and combinations", progress: 40, status: "Needs practice", tag: "Counting" },
-  { id: "series", subject: "Additional Mathematics 4037", name: "Series", progress: 51, status: "Review", tag: "Series" },
-  { id: "vectors-two-dimensions", subject: "Additional Mathematics 4037", name: "Vectors in two dimensions", progress: 56, status: "Improving", tag: "Vectors" },
-  { id: "calculus", subject: "Additional Mathematics 4037", name: "Calculus", progress: 48, status: "Needs practice", tag: "Calculus" },
-  { id: "states-matter", subject: "Chemistry 5070", name: "States of matter", progress: 52, status: "Review", tag: "Matter" },
-  { id: "atoms-elements-compounds", subject: "Chemistry 5070", name: "Atoms, elements and compounds", progress: 61, status: "Improving", tag: "Atoms" },
-  { id: "stoichiometry", subject: "Chemistry 5070", name: "Stoichiometry", progress: 44, status: "Needs practice", tag: "Moles" },
-  { id: "electrochemistry", subject: "Chemistry 5070", name: "Electrochemistry", progress: 39, status: "Start here", tag: "Cells" },
-  { id: "chemical-energetics", subject: "Chemistry 5070", name: "Chemical energetics", progress: 46, status: "Needs practice", tag: "Energy" },
-  { id: "chemical-reactions", subject: "Chemistry 5070", name: "Chemical reactions", progress: 57, status: "Review", tag: "Reactions" },
-  { id: "acids-bases-salts", subject: "Chemistry 5070", name: "Acids, bases and salts", progress: 63, status: "Improving", tag: "Acids" },
-  { id: "periodic-table", subject: "Chemistry 5070", name: "The Periodic Table", progress: 67, status: "Improving", tag: "Elements" },
-  { id: "metals", subject: "Chemistry 5070", name: "Metals", progress: 50, status: "Review", tag: "Metals" },
-  { id: "environment", subject: "Chemistry 5070", name: "Chemistry of the environment", progress: 35, status: "Start here", tag: "Environment" },
-  { id: "organic-chemistry", subject: "Chemistry 5070", name: "Organic chemistry", progress: 42, status: "Needs practice", tag: "Organic" },
-  { id: "experimental-techniques", subject: "Chemistry 5070", name: "Experimental techniques and chemical analysis", progress: 48, status: "Needs practice", tag: "Analysis" },
+  { id: "motion-forces-energy", subject: "Physics 5054", name: "Motion, forces and energy", tag: "Mechanics" },
+  { id: "thermal-physics", subject: "Physics 5054", name: "Thermal physics", tag: "Heat" },
+  { id: "waves", subject: "Physics 5054", name: "Waves", tag: "Waves" },
+  { id: "electricity-magnetism", subject: "Physics 5054", name: "Electricity and magnetism", tag: "Fields" },
+  { id: "nuclear-physics", subject: "Physics 5054", name: "Nuclear physics", tag: "Nuclear" },
+  { id: "space-physics", subject: "Physics 5054", name: "Space physics", tag: "Space" },
+  { id: "number", subject: "Mathematics D 4024", name: "Number", description: "সংখ্যার ধরন, চারটি অপারেশন, exponential growth & decay, surds", tag: "Number" },
+  { id: "algebra-graphs", subject: "Mathematics D 4024", name: "Algebra and graphs", description: "algebraic manipulation, algebraic fractions, equations, inequalities, sequences, proportion, graphs", tag: "Algebra" },
+  { id: "coordinate-geometry", subject: "Mathematics D 4024", name: "Coordinate geometry", tag: "Graphs" },
+  { id: "geometry", subject: "Mathematics D 4024", name: "Geometry", description: "geometrical terms, constructions, scale drawings, similarity, angles", tag: "Geometry" },
+  { id: "mensuration", subject: "Mathematics D 4024", name: "Mensuration", description: "units of measure, perimeter, area, volume", tag: "Measure" },
+  { id: "trigonometry", subject: "Mathematics D 4024", name: "Trigonometry", tag: "Angles" },
+  { id: "transformations-vectors", subject: "Mathematics D 4024", name: "Transformations and vectors", tag: "Vectors" },
+  { id: "probability", subject: "Mathematics D 4024", name: "Probability", tag: "Chance" },
+  { id: "statistics", subject: "Mathematics D 4024", name: "Statistics", description: "data classification, averages, measures of spread, charts & diagrams, cumulative frequency, histograms", tag: "Data" },
+  { id: "functions", subject: "Additional Mathematics 4037", name: "Functions", tag: "Functions" },
+  { id: "quadratic-functions", subject: "Additional Mathematics 4037", name: "Quadratic functions", tag: "Quadratic" },
+  { id: "factors-polynomials", subject: "Additional Mathematics 4037", name: "Factors of polynomials", tag: "Algebra" },
+  { id: "equations-inequalities-graphs", subject: "Additional Mathematics 4037", name: "Equations, inequalities and graphs", tag: "Graphs" },
+  { id: "simultaneous-equations", subject: "Additional Mathematics 4037", name: "Simultaneous equations", tag: "Equations" },
+  { id: "logarithmic-exponential", subject: "Additional Mathematics 4037", name: "Logarithmic and exponential functions", tag: "Functions" },
+  { id: "straight-line-graphs", subject: "Additional Mathematics 4037", name: "Straight-line graphs", tag: "Graphs" },
+  { id: "circle-coordinate-geometry", subject: "Additional Mathematics 4037", name: "Coordinate geometry of the circle", tag: "Circles" },
+  { id: "circular-measure", subject: "Additional Mathematics 4037", name: "Circular measure", tag: "Circles" },
+  { id: "additional-trigonometry", subject: "Additional Mathematics 4037", name: "Trigonometry", tag: "Angles" },
+  { id: "permutations-combinations", subject: "Additional Mathematics 4037", name: "Permutations and combinations", tag: "Counting" },
+  { id: "series", subject: "Additional Mathematics 4037", name: "Series", tag: "Series" },
+  { id: "vectors-two-dimensions", subject: "Additional Mathematics 4037", name: "Vectors in two dimensions", tag: "Vectors" },
+  { id: "calculus", subject: "Additional Mathematics 4037", name: "Calculus", tag: "Calculus" },
+  { id: "states-matter", subject: "Chemistry 5070", name: "States of matter", tag: "Matter" },
+  { id: "atoms-elements-compounds", subject: "Chemistry 5070", name: "Atoms, elements and compounds", tag: "Atoms" },
+  { id: "stoichiometry", subject: "Chemistry 5070", name: "Stoichiometry", tag: "Moles" },
+  { id: "electrochemistry", subject: "Chemistry 5070", name: "Electrochemistry", tag: "Cells" },
+  { id: "chemical-energetics", subject: "Chemistry 5070", name: "Chemical energetics", tag: "Energy" },
+  { id: "chemical-reactions", subject: "Chemistry 5070", name: "Chemical reactions", tag: "Reactions" },
+  { id: "acids-bases-salts", subject: "Chemistry 5070", name: "Acids, bases and salts", tag: "Acids" },
+  { id: "periodic-table", subject: "Chemistry 5070", name: "The Periodic Table", tag: "Elements" },
+  { id: "metals", subject: "Chemistry 5070", name: "Metals", tag: "Metals" },
+  { id: "environment", subject: "Chemistry 5070", name: "Chemistry of the environment", tag: "Environment" },
+  { id: "organic-chemistry", subject: "Chemistry 5070", name: "Organic chemistry", tag: "Organic" },
+  { id: "experimental-techniques", subject: "Chemistry 5070", name: "Experimental techniques and chemical analysis", tag: "Analysis" },
 ];
 
 export const dashboardCards = [
   { text: "Get hints, check your answer and learn step-by-step.", action: "Open AI Tutor →", target: "Ask Tutor" },
   { text: "Practise {subject} with exam-style guidance.", action: "Practise Past Papers →", target: "Past Paper Solver" },
-  { text: "Follow a smart weekly plan made for your target grade.", action: "View Study Plan →", target: "Study Plan" },
+  { text: "Plan your week and tick off each task as you finish it.", action: "View Study Plan →", target: "Study Plan" },
 ];
 
 export const quickActions = [
@@ -128,15 +128,6 @@ export const paperOptions = {
   papers: ["22", "21", "23", "11", "12", "13"],
 };
 
-export const studyTasks = [
-  { id: "formulas", text: "Revise Forces & motion formulas", completed: true },
-  { id: "electricity", text: "Solve 3 electricity questions", completed: false },
-  { id: "mistakes", text: "Review yesterday's mistakes", completed: false },
-  { id: "flashcards", text: "Make 5 flashcards from notes", completed: false },
-];
-
-export const weekDays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-
 export const examFeedback = [
   "Score and topic breakdown",
   "Questions to retry",
@@ -148,15 +139,6 @@ export const flashcards = [
   { front: "What is acceleration?", back: "Rate of change of velocity. Formula: a = (v − u) / t" },
   { front: "What is power?", back: "Rate of energy transfer. Formula: P = E / t" },
   { front: "What is resistance?", back: "Opposition to current. Formula: R = V / I" },
-];
-
-export const achievements = [
-  { name: "3 Day Streak", unlocked: true },
-  { name: "Physics Starter", unlocked: true },
-  { name: "Past Paper Warrior", unlocked: true },
-  { name: "Electricity Master", unlocked: false },
-  { name: "Perfect Score", unlocked: false },
-  { name: "Formula Hero", unlocked: false },
 ];
 
 export const noteTopics = {

@@ -35,3 +35,4 @@
 @media(max-width:768px){.student-card .actions button{min-height:44px}}
 @media(max-width:480px){.student-card .actions{align-items:stretch}}
 @media(prefers-reduced-motion:reduce){.spinner{animation:none}}
+.student-notice{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-bottom:16px;color:var(--text-2);font-size:15px;line-height:1.4}

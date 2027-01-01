@@ -3,5 +3,5 @@ export function SectionTitle({title,subtitle}){return <div className="section-ti
 export function FeatureCard({title,text,action,onClick}){return <div className="card feature-card"><span className="spark">✦</span><h2>{title}</h2><p>{text}</p><button className="link-button" onClick={onClick}>{action}</button></div>}
 export function Field({label,children,htmlFor}){return <div className="field"><label htmlFor={htmlFor}>{label}</label>{children}</div>}
 export function ProgressBar({value}){return <div className="progress-track"><em style={{width:`${value}%`}} /></div>}
-export function TopicRow({name,progress,status,onClick}){return <button className="topic-row" onClick={onClick}><span className="lesson-icon">◉</span><div><b>{name}</b><small>{status}</small><ProgressBar value={progress}/></div><strong>{progress}%</strong></button>}
+export function TopicRow({name,status,onClick}){return <button className="topic-row" type="button" onClick={onClick}><span className="lesson-icon" aria-hidden="true">◉</span><div><b>{name}</b><small>{status}</small></div></button>}
 export function Stat({value,label}){return <div className="card stat-card"><b>{value}</b><span>{label}</span></div>}
