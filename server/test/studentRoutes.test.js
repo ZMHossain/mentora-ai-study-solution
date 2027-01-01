@@ -8,6 +8,8 @@ import jwt from "jsonwebtoken";
 process.env.JWT_SECRET = randomBytes(32).toString("hex");
 const { default: studentRoutes } = await import("../routes/studentRoutes.js");
 const { MistakeBook } = await import("../models/MistakeBook.js");
+const { StudyPlan } = await import("../models/StudyPlan.js");
+const { longestStreak } = await import("../controllers/achievementController.js");
 const { TutorQuestion } = await import("../models/tutorQuestion.js");
 
 const ME = "64b000000000000000000001";
@@ -50,6 +52,11 @@ describe("student routes", () => {
       ["POST", "/mistakes"],
       ["DELETE", `/mistakes/${ITEM}`],
       ["GET", "/progress?subject=Physics"],
+      ["GET", "/achievements"],
+      ["GET", "/study-tasks?from=2027-01-04&to=2027-01-10"],
+      ["POST", "/study-tasks"],
+      ["PUT", `/study-tasks/${ITEM}`],
+      ["DELETE", `/study-tasks/${ITEM}`],
     ]) {
       const response = await call(path, { method, auth: null });
       assert.equal(response.status, 401, `${method} ${path}`);
@@ -99,6 +106,7 @@ describe("student routes", () => {
     for (const [model, path, extra] of [
       [MistakeBook, "/mistakes", {}],
       [TutorQuestion, "/saved-questions", { response: "" }],
+      [StudyPlan, "/study-tasks", {}],
     ]) {
       const remove = mock.method(model, "findOneAndDelete", async () => null);
       const response = await call(`${path}/${ITEM}`, { method: "DELETE" });
@@ -141,5 +149,52 @@ describe("student routes", () => {
 
   test("progress needs a subject", async () => {
     assert.equal((await call("/progress")).status, 400);
+  });
+
+  test("study tasks belong to the signed-in student, whatever is sent", async () => {
+    const find = mock.method(StudyPlan, "find", () => query([]));
+    await call(`/study-tasks?from=2027-01-04&to=2027-01-10&userId=${SOMEONE_ELSE}`);
+    assert.deepEqual(find.mock.calls[0].arguments, [
+      { userId: ME, day: { $gte: "2027-01-04", $lte: "2027-01-10" } },
+    ]);
+
+    const create = mock.method(
+      StudyPlan,
+      "create",
+      async (values) => new StudyPlan(values),
+    );
+    const made = await call("/study-tasks", {
+      method: "POST",
+      body: { userId: SOMEONE_ELSE, day: "2027-01-04", taskName: "Revise waves" },
+    });
+    assert.equal(made.status, 201);
+    assert.equal(create.mock.calls[0].arguments[0].userId, ME);
+
+    const update = mock.method(StudyPlan, "findOneAndUpdate", async () => null);
+    const missing = await call(`/study-tasks/${ITEM}`, {
+      method: "PUT",
+      body: { isCompleted: true, userId: SOMEONE_ELSE },
+    });
+    assert.equal(missing.status, 404);
+    const [filter, change] = update.mock.calls[0].arguments;
+    assert.deepEqual(filter, { _id: ITEM, userId: ME });
+    assert.equal("userId" in change, false);
+  });
+
+  test("rejects study tasks and weeks without a proper day", async () => {
+    for (const body of [
+      { day: "Monday", taskName: "Revise" },
+      { day: "2027-01-04", taskName: "  " },
+    ]) {
+      const response = await call("/study-tasks", { method: "POST", body });
+      assert.equal(response.status, 400);
+    }
+    assert.equal((await call("/study-tasks?from[$gt]=&to=2027-01-10")).status, 400);
+  });
+
+  test("a streak needs days in a row", () => {
+    assert.equal(longestStreak([]), 0);
+    assert.equal(longestStreak(["2027-01-01", "2026-12-31", "2026-12-31", "2027-01-02"]), 3);
+    assert.equal(longestStreak(["2027-01-01", "2027-01-03"]), 1);
   });
 });

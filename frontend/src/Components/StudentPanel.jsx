@@ -15,6 +15,33 @@ export function EmptyState({ title, text, action, onAction }) {
   );
 }
 
+// A one-line version for pages that are still useful without the student's data.
+export function StudentNotice({ signedIn, onLogin, what, state }) {
+  if (signedIn && state.data) return null;
+  if (signedIn && !state.error) {
+    return (
+      <p className="student-notice" role="status">
+        <Spinner />
+        Loading your {what}…
+      </p>
+    );
+  }
+  const expired = signedIn && [401, 403].includes(state.error.status);
+  const needsLogin = !signedIn || expired;
+  return (
+    <div className="student-notice" role={signedIn ? "alert" : undefined}>
+      <span>
+        {!signedIn && `Log in to see your ${what}.`}
+        {expired && `Your login has expired. Log in again to see your ${what}.`}
+        {!needsLogin && `Your ${what} could not load. ${state.error.message}`}
+      </span>
+      <button className="secondary" type="button" onClick={needsLogin ? onLogin : state.reload}>
+        {needsLogin ? "Log in" : "Try again"}
+      </button>
+    </div>
+  );
+}
+
 // Shows the login, loading and error states every per-student page shares, and
 // calls children with the data once it has arrived.
 export default function StudentPanel({ signedIn, onLogin, what, state, children }) {

@@ -393,7 +393,12 @@ export default function App() {
 
         <section className="content">
           {page === "Dashboard" && (
-            <DashboardPage greeting={greeting} {...common} />
+            <DashboardPage
+              greeting={greeting}
+              signedIn={signedIn}
+              onLogin={requestLogin}
+              {...common}
+            />
           )}
           {page === "DailyRoutine" && <DailyRoutine {...common} />}
           {page === "DailyTracker" && <DailyTracker {...common} />}
@@ -407,8 +412,20 @@ export default function App() {
           {page === "Admin Upload" && isAdmin && (
             <AdminUploadPage subject={subject} />
           )}
-          {page === "Topics" && <TopicsPage {...common} />}
-          {page === "Study Plan" && <StudyPlanPage {...common} />}
+          {page === "Topics" && (
+            <TopicsPage
+              signedIn={signedIn}
+              onLogin={requestLogin}
+              {...common}
+            />
+          )}
+          {page === "Study Plan" && (
+            <StudyPlanPage
+              signedIn={signedIn}
+              onLogin={requestLogin}
+              {...common}
+            />
+          )}
           {page === "Mistake Book" && (
             <MistakeBookPage
               signedIn={signedIn}
@@ -427,7 +444,13 @@ export default function App() {
               {...common}
             />
           )}
-          {page === "Achievements" && <AchievementsPage {...common} />}
+          {page === "Achievements" && (
+            <AchievementsPage
+              signedIn={signedIn}
+              onLogin={requestLogin}
+              {...common}
+            />
+          )}
           {page === "Saved" && (
             <SavedPage
               signedIn={signedIn}

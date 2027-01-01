@@ -1,18 +1,9 @@
 import StudentPanel, { EmptyState } from "../Components/StudentPanel";
 import { getTopicsForSubject } from "../data/appData";
+import { describeActivity } from "../utils/describeActivity";
 import { formatDate } from "../utils/formatDate";
 import useStudentData from "../utils/useStudentData";
 import { PageHeader, SectionTitle, Stat } from "./shared";
-
-function describe({ asked, saved, mistakes }) {
-  return [
-    asked && `${asked} asked`,
-    saved && `${saved} saved`,
-    mistakes && `${mistakes} ${mistakes === 1 ? "mistake" : "mistakes"}`,
-  ]
-    .filter(Boolean)
-    .join(" · ");
-}
 
 export default function Progress({ subject, navigate, signedIn, onLogin }) {
   const state = useStudentData(
@@ -57,7 +48,7 @@ export default function Progress({ subject, navigate, signedIn, onLogin }) {
                     <li key={topic.topic}>
                       <b>{topic.topic}</b>
                       <span>
-                        {describe(topic)} · last on {formatDate(topic.lastActivity)}
+                        {describeActivity(topic)} · last on {formatDate(topic.lastActivity)}
                       </span>
                     </li>
                   ))}
