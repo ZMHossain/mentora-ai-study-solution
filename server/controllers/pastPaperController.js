@@ -60,6 +60,22 @@ function normalizeQuestionParts(parts) {
     : [];
 }
 
+function formatQuestionPart(part, indent = "") {
+  const line = [
+    part.label && `(${part.label.replace(/^\(|\)$/g, "")})`,
+    part.text,
+    part.marks !== undefined && `[${part.marks}]`,
+  ]
+    .filter(Boolean)
+    .join(" ");
+  return [
+    `${indent}${line}`,
+    ...(part.subparts || []).map((subpart) =>
+      formatQuestionPart(subpart, `${indent}  `),
+    ),
+  ].join("\n");
+}
+
 async function generateGeminiContent(ai, request) {
   let lastError;
   for (const [index, model] of GEMINI_MODELS.entries()) {
@@ -736,11 +752,22 @@ export const uploadSolverPdfs = async (req, res) => {
 };
 
 export const askPastPaperSolver = async (req, res) => {
-  const { questionText, solutionContext, prompt } = req.body;
+  const { questionText, questionParts, solutionContext, prompt } = req.body;
+  // A question can consist only of labelled parts, with no shared opening text.
+  const question =
+    typeof questionText === "string"
+      ? [
+          questionText.trim(),
+          ...normalizeQuestionParts(questionParts).map((part) =>
+            formatQuestionPart(part),
+          ),
+        ]
+          .filter(Boolean)
+          .join("\n")
+      : "";
   if (
-    typeof questionText !== "string" ||
-    !questionText.trim() ||
-    questionText.length > 12000 ||
+    !question ||
+    question.length > 12000 ||
     typeof solutionContext !== "string" ||
     !solutionContext.trim() ||
     solutionContext.length > 24000 ||
@@ -767,7 +794,7 @@ export const askPastPaperSolver = async (req, res) => {
           role: "user",
           parts: [
             {
-              text: `You are Mentora AI, a precise and supportive exam tutor. Answer the student's request using the provided question and solution context. If asked to simplify, explain the existing reasoning in simpler language without changing the answer. If asked for a similar question, create a new practice question without revealing its answer unless requested. Do not claim that a generated answer is official. Format every complete inline mathematical expression with $...$ and every display equation with $$...$$. Never output naked LaTeX. Write fractions as \\frac{numerator}{denominator}; use _ and ^ for actual subscripts and superscripts, not escaped subscript underscores. Use true chemical subscripts (for example, $\\mathrm{C}_n\\mathrm{H}_{2n+1}\\mathrm{OH}$) and typeset units with \\mathrm{...}. Preserve the values, units, and scientific meaning in the solution context.\n\nQuestion:\n${questionText}\n\nSolution context:\n${solutionContext}\n\nStudent request:\n${prompt}`,
+              text: `You are Mentora AI, a precise and supportive exam tutor. Answer the student's request using the provided question and solution context. If asked to simplify, explain the existing reasoning in simpler language without changing the answer. If asked for a similar question, create a new practice question without revealing its answer unless requested. Do not claim that a generated answer is official. Format every complete inline mathematical expression with $...$ and every display equation with $$...$$. Never output naked LaTeX. Write fractions as \\frac{numerator}{denominator}; use _ and ^ for actual subscripts and superscripts, not escaped subscript underscores. Use true chemical subscripts (for example, $\\mathrm{C}_n\\mathrm{H}_{2n+1}\\mathrm{OH}$) and typeset units with \\mathrm{...}. Preserve the values, units, and scientific meaning in the solution context.\n\nQuestion:\n${question}\n\nSolution context:\n${solutionContext}\n\nStudent request:\n${prompt}`,
             },
             {
               text: "If a simple, accurate diagram would materially help explain the response, append one metadata tag in exactly this format: <visual_prompt>brief diagram description</visual_prompt>. Otherwise omit it. The tag is not part of the student-facing answer.",
