@@ -4,6 +4,9 @@ import { apiRequest } from "../api";
 import { Field, PageHeader } from "./shared";
 import TutorIllustration from "../Components/TutorIllustration";
 import MathText from "../Components/MathText";
+import Spinner from "../Components/Spinner";
+import { readTutorAttachment } from "../utils/tutorAttachment";
+
 export default function AskTutor({ subject, setSubject }) {
   const [mode, setMode] = useState("hint");
   const [input, setInput] = useState("");
@@ -51,16 +54,6 @@ export default function AskTutor({ subject, setSubject }) {
     if (inputElement) inputElement.value = "";
   }
 
-  async function getImageData() {
-    if (!selectedFile || !selectedFile.type.startsWith("image/")) return "";
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(new Error("Unable to read the selected image."));
-      reader.readAsDataURL(selectedFile);
-    });
-  }
-
   function saveQuestion() {
     const value = input.trim();
     if (!value) return;
@@ -84,9 +77,9 @@ export default function AskTutor({ subject, setSubject }) {
     if (!value) return;
     setError("");
     setSubmitState("submitting");
-    getImageData().then((imageData) => apiRequest("/tutor/ask", {
+    readTutorAttachment(selectedFile).then((attachment) => apiRequest("/tutor/ask", {
       method: "POST",
-      body: JSON.stringify({ subject, topic, question: value, mode, imageData, imageType: selectedFile?.type || "" }),
+      body: JSON.stringify({ subject, topic, question: value, mode, ...attachment }),
     })).then((result) => {
       setSubmitted(result.response);
       setChatMessages([{ role: "user", content: value }, { role: "assistant", content: result.response, illustration: result.illustration }]);
@@ -103,10 +96,10 @@ export default function AskTutor({ subject, setSubject }) {
     if (!value || !chatMessages.length) return;
     setFollowUpState("submitting");
     setError("");
-    apiRequest("/tutor/ask", {
+    readTutorAttachment(selectedFile).then((attachment) => apiRequest("/tutor/ask", {
       method: "POST",
-      body: JSON.stringify({ subject, topic, question: value, mode, messages: chatMessages }),
-    }).then((result) => {
+      body: JSON.stringify({ subject, topic, question: value, mode, messages: chatMessages, ...attachment }),
+    })).then((result) => {
       setChatMessages((messages) => [...messages, { role: "user", content: value }, { role: "assistant", content: result.response, illustration: result.illustration }]);
       setSubmitted(result.response);
       setFollowUp("");
@@ -122,7 +115,7 @@ export default function AskTutor({ subject, setSubject }) {
       <PageHeader
         badge="AI TUTOR"
         title="Ask AI Tutor"
-        subtitle="Ask any question, upload a photo, or paste your attempt."
+        subtitle="Ask any question, upload a photo or PDF, or paste your attempt."
       />
       <div className="two-col">
         <form className="card tutor-panel" onSubmit={submitQuestion}>
@@ -187,9 +180,9 @@ export default function AskTutor({ subject, setSubject }) {
               type="submit"
               disabled={!input.trim() || submitState === "submitting"}
             >
-              <span aria-hidden="true">
-                {submitState === "submitting" ? "…" : selectedMode.icon}
-              </span>
+              {submitState === "submitting"
+                ? <Spinner />
+                : <span aria-hidden="true">{selectedMode.icon}</span>}
               {submitState === "submitting"
                 ? "Thinking and illustrating…"
                 : `Get ${selectedMode.label}`}
@@ -206,7 +199,7 @@ export default function AskTutor({ subject, setSubject }) {
             {selectedFile ? selectedFile.name : "Upload question image / PDF"}
             <input
               type="file"
-              accept="image/*,.pdf"
+              accept="image/*,application/pdf,.pdf"
               onChange={handleFileChange}
             />
             {selectedFile && (
@@ -220,6 +213,11 @@ export default function AskTutor({ subject, setSubject }) {
               </button>
             )}
           </label>
+          <p className="upload-hint">
+            {selectedFile
+              ? "Mentora will read this file with your question and follow-ups."
+              : "Mentora reads images and PDFs up to 8 MB."}
+          </p>
           {fileError && <p className="tutor-error" role="alert">{fileError}</p>}
           <div className="segmented">
             {Object.keys(tutorModes).map((item) => (
@@ -290,7 +288,7 @@ export default function AskTutor({ subject, setSubject }) {
                   disabled={!followUp.trim() || followUpState === "submitting"}
                 >
                   {followUpState === "submitting"
-                    ? "Checking…"
+                    ? <><Spinner /> Checking…</>
                     : "Submit answer →"}
                 </button>
               </div>

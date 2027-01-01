@@ -42,6 +42,8 @@ export const saveTutorQuestion = async (req, res) => {
   }
 };
 
+const PDF_DATA_PREFIX = "data:application/pdf;base64,";
+
 export const askOpenAITutor = async (req, res) => {
   try {
     const {
@@ -52,12 +54,24 @@ export const askOpenAITutor = async (req, res) => {
       messages = [],
       imageData = "",
       imageType = "",
+      pdfData = "",
+      pdfName = "",
     } = req.body;
 
     if (!subject || !topic || !question?.trim()) {
       return res
         .status(400)
         .json({ error: "Subject, topic and question are required" });
+    }
+    if (
+      pdfData &&
+      (typeof pdfData !== "string" ||
+        !pdfData.startsWith(PDF_DATA_PREFIX) ||
+        pdfData.length === PDF_DATA_PREFIX.length)
+    ) {
+      return res.status(400).json({
+        error: "This PDF could not be read. Choose the file again.",
+      });
     }
     if (!process.env.OPENAI_API_KEY) {
       return res.status(503).json({
@@ -87,20 +101,36 @@ export const askOpenAITutor = async (req, res) => {
           .slice(-12)
       : [];
 
-    const questionContent =
-      imageData && imageType.startsWith("image/")
-        ? [
-            {
-              type: "text",
-              text: `Subject: ${subject}\nTopic: ${topic}\nStudent question or attempt:\n${question.trim()}`,
-            },
-            { type: "image_url", image_url: { url: imageData } },
-          ]
-        : `Subject: ${subject}\nTopic: ${topic}\nStudent question or attempt:\n${question.trim()}`;
+    const questionText = conversation.length
+      ? question.trim()
+      : `Subject: ${subject}\nTopic: ${topic}\nStudent question or attempt:\n${question.trim()}`;
 
-    const promptMessages = conversation.length
-      ? [...conversation, { role: "user", content: question.trim() }]
-      : [{ role: "user", content: questionContent }];
+    // OpenAI and OpenRouter both take PDFs as a "file" part.
+    let attachment = null;
+    if (pdfData) {
+      attachment = {
+        type: "file",
+        file: {
+          filename: String(pdfName || "question.pdf").slice(0, 200),
+          file_data: pdfData,
+        },
+      };
+    } else if (imageData && imageType.startsWith("image/")) {
+      attachment = { type: "image_url", image_url: { url: imageData } };
+    }
+
+    const promptMessages = [
+      ...conversation,
+      {
+        role: "user",
+        content: attachment
+          ? [{ type: "text", text: questionText }, attachment]
+          : questionText,
+      },
+    ];
+    const pdfInstruction = pdfData
+      ? "The student attached a PDF. Use its contents to answer, and say so plainly if you cannot read it or it does not contain what they ask about."
+      : "";
 
     const openAiResponse = await fetch(`${aiBaseUrl}/chat/completions`, {
       method: "POST",
@@ -120,7 +150,7 @@ export const askOpenAITutor = async (req, res) => {
         messages: [
           {
             role: "system",
-            content: `You are Mentora AI, a careful Cambridge exam tutor. ${instructions[mode] || instructions.hint} ${mathFormatting} Adapt explanations to the subject and topic. Do not invent missing information. If a simple, accurate diagram would materially help the student understand, append one metadata tag in exactly this format: <visual_prompt>brief diagram description</visual_prompt>. Otherwise omit it. The tag is not part of the student-facing answer.`,
+            content: `You are Mentora AI, a careful Cambridge exam tutor. ${instructions[mode] || instructions.hint} ${mathFormatting} Adapt explanations to the subject and topic. Do not invent missing information. ${pdfInstruction} If a simple, accurate diagram would materially help the student understand, append one metadata tag in exactly this format: <visual_prompt>brief diagram description</visual_prompt>. Otherwise omit it. The tag is not part of the student-facing answer.`,
           },
           ...promptMessages,
         ],
@@ -132,7 +162,11 @@ export const askOpenAITutor = async (req, res) => {
       console.error("OpenAI request failed:", aiBody);
       return res
         .status(502)
-        .json({ error: "The AI service could not process your question." });
+        .json({
+          error: pdfData
+            ? "The AI service could not process your question with this PDF. Check that the PDF opens without a password, try a shorter one, or upload a photo of the question instead."
+            : "The AI service could not process your question.",
+        });
     }
 
     const rawResponse = aiBody.choices?.[0]?.message?.content?.trim();
