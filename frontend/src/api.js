@@ -35,7 +35,7 @@ export async function apiRequest(path, options = {}) {
         : response.status === 404
           ? `The server could not find ${path}. Restart the backend to load the latest API routes.`
           : `The server returned HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ""}. Please try again.`;
-    throw new Error(message);
+    throw Object.assign(new Error(message), { status: response.status });
   }
   return body;
 }

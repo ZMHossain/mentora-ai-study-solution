@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
+    "migrate:mistake-owners": "node scripts/migrateMistakeOwners.js",
     "seed:past-paper-demo": "node scripts/seedPastPaperDemo.js",
     "test": "node --test"
   },
