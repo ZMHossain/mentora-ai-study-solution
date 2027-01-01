@@ -5,7 +5,6 @@ import {
   generateTutorIllustration,
 } from "../services/tutorIllustration.js";
 
-const GEMINI_MODEL = "gemini-3.8-flash";
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 export const getTutorQuestions = async (req, res) => {
@@ -191,83 +190,5 @@ export const saveTutorFeedback = async (req, res) => {
   } catch (error) {
     console.error("Save tutor feedback error:", error);
     res.status(500).json({ error: "Internal server error" });
-  }
-};
-
-export const evaluateGemini = async (req, res) => {
-  try {
-    const { studentAnswer, questionText, officialMarkScheme } = req.body;
-    if (
-      typeof studentAnswer !== "string" ||
-      !studentAnswer.trim() ||
-      typeof questionText !== "string" ||
-      !questionText.trim() ||
-      typeof officialMarkScheme !== "string" ||
-      !officialMarkScheme.trim()
-    ) {
-      return res.status(400).json({
-        success: false,
-        error: "Question, markscheme and student answer are required.",
-      });
-    }
-
-    const systemInstruction = `
-      You are an expert, strict, and encouraging Cambridge O-Level Examiner and Tutor. 
-      Your task is to evaluate the student's answer based EXCLUSIVELY on the provided official mark scheme.
-      
-      CRITICAL RULES:
-      1. DO NOT give away the direct, full answer or solve the question for the student.
-      2. Check which key terms, scientific keywords, or calculation steps from the mark scheme are missing in the student's answer.
-      3. Guide the student by giving constructive hints, pointing out what they missed, and asking guiding questions so they can improve their answer themselves.
-      4. Maintain a supportive, pedagogical tone.
-      5. Format every mathematical expression with $...$ inline or $$...$$ for display equations. Do not emit naked LaTeX. Use _ and ^ for actual subscripts and superscripts, not escaped subscript underscores. Preserve values, units, and scientific meaning.
-      6. If a simple, accurate diagram would materially help, append exactly one metadata tag: <visual_prompt>brief diagram description</visual_prompt>. Otherwise omit it.
-    `;
-
-    const userPrompt = `
-      Question: ${questionText}
-      Official Mark Scheme: ${officialMarkScheme}
-      Student's Answer: ${studentAnswer}
-      Please provide your examiner feedback and hints according to the rules.
-    `;
-
-    const response = await ai.models.generateContent({
-      model: GEMINI_MODEL,
-      contents: [
-        {
-          role: "user",
-          parts: [{ text: systemInstruction + "\n\n" + userPrompt }],
-        },
-      ],
-    });
-
-    if (!response.text?.trim()) {
-      return res.status(502).json({
-        success: false,
-        error: "The AI service returned no feedback. Please try again.",
-      });
-    }
-
-    const { answer, visualPrompt } = extractVisualPrompt(response.text.trim());
-    if (!answer) {
-      return res.status(502).json({
-        success: false,
-        error: "The AI service returned no feedback. Please try again.",
-      });
-    }
-    const illustration = visualPrompt
-      ? await generateTutorIllustration(ai, visualPrompt)
-      : null;
-
-    res.json({
-      success: true,
-      feedback: answer,
-      ...(illustration ? { illustration } : {}),
-    });
-  } catch (error) {
-    console.error("API Error:", error);
-    res
-      .status(500)
-      .json({ success: false, error: "AI মূল্যায়নের সময় সমস্যা হয়েছে।" });
   }
 };

@@ -23,7 +23,6 @@ app.use("/api/auth", authRoutes);
 app.use("/api/routine", routineRoutes);
 app.use("/api/tutor", aiRoutes);
 app.use("/api/past-papers", pastPaperRoutes);
-app.use("/api", aiRoutes); // /api/evaluate এর জন্য
 
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);

@@ -1,8 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { User } from "../models/User.js";
-
-const JWT_SECRET = process.env.JWT_SECRET || "mentora_secret_key_123";
+import { JWT_SECRET } from "../config/jwt.js";
 
 export const signup = async (req, res) => {
   try {
